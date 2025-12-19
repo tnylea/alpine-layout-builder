@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alpine Layout Builder</title>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            justify-content: center;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .toolbar-group {
+            display: flex;
+            gap: 8px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .toolbar button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: #1a1a2e;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(67, 233, 123, 0.4);
+        }
+
+        /* Main Layout */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 24px;
+        }
+
+        /* Sidebar Panel */
+        .sidebar-panel {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 20px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .sidebar-panel h3 {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #667eea;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .slot-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .slot-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .slot-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(102, 126, 234, 0.3);
+        }
+
+        .slot-item.selected {
+            background: rgba(102, 126, 234, 0.15);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+
+        .slot-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: white;
+        }
+
+        .slot-info {
+            flex: 1;
+        }
+
+        .slot-info h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .slot-info span {
+            font-size: 11px;
+            color: #8892b0;
+        }
+
+        /* Slot Editor */
+        .slot-editor {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .slot-editor h3 {
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #8892b0;
+            margin-bottom: 6px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 13px;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        /* Grid Container */
+        .grid-container {
+            position: relative;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            padding: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .grid-background {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            right: 16px;
+            bottom: 16px;
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 8px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .grid-column-guide {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 4px;
+        }
+
+        /* Grid Items / Slots */
+        .grid-item {
+            position: absolute;
+            background: linear-gradient(145deg, rgba(30, 35, 50, 0.9) 0%, rgba(20, 25, 35, 0.95) 100%);
+            border-radius: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+            transition: box-shadow 0.2s ease, border-color 0.2s ease, left 0.15s ease, top 0.15s ease;
+            z-index: 1;
+            backdrop-filter: blur(10px);
+        }
+
+        .grid-item:hover {
+            border-color: rgba(102, 126, 234, 0.4);
+        }
+
+        .grid-item.selected {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2), 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .grid-item.dragging {
+            opacity: 0.95;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            cursor: grabbing;
+            transition: box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .grid-item.resizing {
+            z-index: 100;
+            transition: box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        /* Slot Header */
+        .slot-header {
+            padding: 14px 16px;
+            cursor: grab;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .slot-header:active {
+            cursor: grabbing;
+        }
+
+        .slot-header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .slot-header-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: white;
+        }
+
+        .slot-title {
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .slot-badge {
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #8892b0;
+            font-weight: 500;
+        }
+
+        /* Slot Content */
+        .slot-content {
+            padding: 16px;
+            color: #8892b0;
+            font-size: 13px;
+            height: calc(100% - 61px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .slot-preview {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 8px;
+            min-height: 60px;
+        }
+
+        .slot-preview i {
+            font-size: 24px;
+            opacity: 0.4;
+        }
+
+        .slot-preview span {
+            font-size: 11px;
+            opacity: 0.6;
+        }
+
+        .slot-meta {
+            display: flex;
+            gap: 16px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 11px;
+        }
+
+        .slot-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .slot-meta-item i {
+            opacity: 0.5;
+        }
+
+        /* Resize Handles */
+        .resize-handle {
+            position: absolute;
+            z-index: 10;
+            opacity: 0;
+            transition: opacity 0.2s, background 0.2s;
+        }
+
+        .grid-item:hover .resize-handle,
+        .grid-item.selected .resize-handle {
+            opacity: 1;
+        }
+
+        .resize-handle-e {
+            right: -4px;
+            top: 10%;
+            width: 12px;
+            height: 80%;
+            cursor: ew-resize;
+        }
+
+        .resize-handle-s {
+            bottom: -4px;
+            left: 10%;
+            width: 80%;
+            height: 12px;
+            cursor: ns-resize;
+        }
+
+        .resize-handle-se {
+            right: -4px;
+            bottom: -4px;
+            width: 20px;
+            height: 20px;
+            cursor: nwse-resize;
+        }
+
+        .resize-handle-se::after {
+            content: '';
+            position: absolute;
+            right: 6px;
+            bottom: 6px;
+            width: 8px;
+            height: 8px;
+            border-right: 2px solid rgba(102, 126, 234, 0.6);
+            border-bottom: 2px solid rgba(102, 126, 234, 0.6);
+        }
+
+        .resize-handle-w {
+            left: -4px;
+            top: 10%;
+            width: 12px;
+            height: 80%;
+            cursor: ew-resize;
+        }
+
+        .resize-handle-n {
+            top: -4px;
+            left: 10%;
+            width: 80%;
+            height: 12px;
+            cursor: ns-resize;
+        }
+
+        .resize-handle-nw {
+            left: -4px;
+            top: -4px;
+            width: 20px;
+            height: 20px;
+            cursor: nwse-resize;
+        }
+
+        .resize-handle-ne {
+            right: -4px;
+            top: -4px;
+            width: 20px;
+            height: 20px;
+            cursor: nesw-resize;
+        }
+
+        .resize-handle-sw {
+            left: -4px;
+            bottom: -4px;
+            width: 20px;
+            height: 20px;
+            cursor: nesw-resize;
+        }
+
+        .resize-handle:hover {
+            background: rgba(102, 126, 234, 0.3);
+        }
+        
+        .resize-handle-e:hover,
+        .resize-handle-w:hover {
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.3), transparent);
+        }
+        
+        .resize-handle-n:hover,
+        .resize-handle-s:hover {
+            background: linear-gradient(180deg, transparent, rgba(102, 126, 234, 0.3), transparent);
+        }
+
+        /* Placeholder */
+        .placeholder {
+            position: absolute;
+            background: rgba(102, 126, 234, 0.15);
+            border: 2px dashed #667eea;
+            border-radius: 14px;
+            z-index: 0;
+            pointer-events: none;
+            transition: all 0.1s ease;
+        }
+
+        /* Slot Colors */
+        .slot-header-color { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .slot-sidebar-color { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .slot-content-color { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .slot-footer-color { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .slot-widget-color { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        .slot-nav-color { background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%); }
+
+        /* Export Panel */
+        .export-panel {
+            margin-top: 24px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .export-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .export-header h3 {
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .export-tabs {
+            display: flex;
+            gap: 4px;
+        }
+
+        .export-tab {
+            padding: 6px 14px;
+            background: transparent;
+            border: none;
+            color: #8892b0;
+            font-size: 12px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .export-tab:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .export-tab.active {
+            background: rgba(102, 126, 234, 0.2);
+            color: #667eea;
+        }
+
+        .export-content {
+            padding: 16px;
+        }
+
+        .export-content pre {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 16px;
+            border-radius: 10px;
+            color: #a0aec0;
+            font-size: 12px;
+            overflow-x: auto;
+            max-height: 300px;
+            line-height: 1.6;
+        }
+
+        .code-keyword { color: #c792ea; }
+        .code-string { color: #c3e88d; }
+        .code-tag { color: #f07178; }
+        .code-attr { color: #ffcb6b; }
+        .code-comment { color: #546e7a; }
+
+        /* Copy Button */
+        .copy-btn {
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .copy-btn.copied {
+            background: rgba(67, 233, 123, 0.2);
+            color: #43e97b;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar-panel {
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="w-full max-w-7xl mx-auto" x-data="layoutBuilder()">
+
+        <div class="toolbar">
+            <div class="toolbar-group">
+                <button class="btn-primary" @click="addSlot()">
+                    <i class="fas fa-plus"></i> Add Slot
+                </button>
+                <button class="btn-secondary" @click="resetLayout()">
+                    <i class="fas fa-undo"></i> Reset
+                </button>
+                <button class="btn-secondary" @click="compactLayout()">
+                    <i class="fas fa-compress-alt"></i> Compact
+                </button>
+            </div>
+            <div class="toolbar-group">
+                <button class="btn-success" @click="copyToClipboard()">
+                    <i class="fas fa-code"></i> Export Code
+                </button>
+            </div>
+        </div>
+
+        <div class="main-layout">
+            <!-- Left Sidebar Panel -->
+            <aside class="sidebar-panel">
+                <h3><i class="fas fa-cubes"></i> Layout Slots</h3>
+                
+                <div class="slot-list">
+                    <template x-for="slot in items" :key="slot.id">
+                        <div class="slot-item" 
+                             :class="{ 'selected': selectedSlot === slot.id }"
+                             @click="selectSlot(slot.id)">
+                            <div class="slot-icon" :class="'slot-' + slot.type + '-color'">
+                                <i :class="'fas fa-' + getSlotIcon(slot.type)"></i>
+                            </div>
+                            <div class="slot-info">
+                                <h4 x-text="slot.name"></h4>
+                                <span>@<span x-text="slot.slotName"></span> • <span x-text="slot.w"></span>×<span x-text="slot.h"></span></span>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Slot Editor -->
+                <div class="slot-editor" x-show="selectedSlot !== null">
+                    <h3><i class="fas fa-edit"></i> Edit Slot</h3>
+                    
+                    <template x-if="getSelectedSlot()">
+                        <div>
+                            <div class="form-group">
+                                <label>Display Name</label>
+                                <input type="text" 
+                                       x-model="getSelectedSlot().name" 
+                                       @input="updateSlot()">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Slot Name (Blade)</label>
+                                <input type="text" 
+                                       x-model="getSelectedSlot().slotName" 
+                                       @input="updateSlot()"
+                                       placeholder="e.g., header, sidebar">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Slot Type</label>
+                                <select x-model="getSelectedSlot().type" @change="updateSlot()">
+                                    <option value="header">Header</option>
+                                    <option value="sidebar">Sidebar</option>
+                                    <option value="content">Content</option>
+                                    <option value="footer">Footer</option>
+                                    <option value="widget">Widget</option>
+                                    <option value="nav">Navigation</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Width (cols)</label>
+                                    <input type="number" 
+                                           x-model.number="getSelectedSlot().w" 
+                                           min="1" 
+                                           max="12"
+                                           @input="constrainAndUpdate()">
+                                </div>
+                                <div class="form-group">
+                                    <label>Height (rows)</label>
+                                    <input type="number" 
+                                           x-model.number="getSelectedSlot().h" 
+                                           min="1"
+                                           @input="updateSlot()">
+                                </div>
+                            </div>
+
+                            <button class="btn-secondary" style="width: 100%; margin-top: 10px;" @click="removeSlot(selectedSlot)">
+                                <i class="fas fa-trash"></i> Remove Slot
+                            </button>
+                        </div>
+                    </template>
+                </div>
+            </aside>
+
+            <!-- Grid Builder -->
+            <div class="grid-container" 
+                 x-ref="gridContainer"
+                 :style="{ minHeight: getContainerHeight() + 'px' }"
+                 @mousemove.window="onMouseMove($event)"
+                 @mouseup.window="onMouseUp($event)"
+                 @touchmove.window="onTouchMove($event)"
+                 @touchend.window="onTouchEnd($event)"
+                 @click="deselectSlot($event)">
+                
+                <!-- Grid background guides -->
+                <div class="grid-background">
+                    <template x-for="i in 12" :key="i">
+                        <div class="grid-column-guide"></div>
+                    </template>
+                </div>
+
+                <!-- Placeholder for drop position -->
+                <div class="placeholder" 
+                     x-show="placeholder.visible"
+                     :style="{
+                        left: placeholder.x + 'px',
+                        top: placeholder.y + 'px',
+                        width: placeholder.w + 'px',
+                        height: placeholder.h + 'px'
+                     }">
+                </div>
+
+                <!-- Grid Items / Slots -->
+                <template x-for="slot in items" :key="slot.id">
+                    <div class="grid-item"
+                         :class="{
+                             'dragging': dragging && dragging.id === slot.id,
+                             'resizing': resizing && resizing.id === slot.id,
+                             'selected': selectedSlot === slot.id
+                         }"
+                         :style="getItemStyle(slot)"
+                         @click.stop="selectSlot(slot.id)">
+                        
+                        <!-- Slot Header -->
+                        <div class="slot-header"
+                             @mousedown="startDrag($event, slot)"
+                             @touchstart="startDrag($event, slot)">
+                            <div class="slot-header-left">
+                                <div class="slot-header-icon" :class="'slot-' + slot.type + '-color'">
+                                    <i :class="'fas fa-' + getSlotIcon(slot.type)"></i>
+                                </div>
+                                <span class="slot-title" x-text="slot.name"></span>
+                            </div>
+                            <span class="slot-badge">@<span x-text="slot.slotName"></span></span>
+                        </div>
+
+                        <!-- Slot Content -->
+                        <div class="slot-content">
+                            <div class="slot-preview">
+                                <i :class="'fas fa-' + getSlotIcon(slot.type)"></i>
+                                <span>{{ $<span x-text="slot.slotName"></span> }}</span>
+                            </div>
+                            <div class="slot-meta">
+                                <div class="slot-meta-item">
+                                    <i class="fas fa-arrows-alt"></i>
+                                    <span>(<span x-text="slot.x"></span>, <span x-text="slot.y"></span>)</span>
+                                </div>
+                                <div class="slot-meta-item">
+                                    <i class="fas fa-expand"></i>
+                                    <span><span x-text="slot.w"></span> × <span x-text="slot.h"></span></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Resize Handles -->
+                        <div class="resize-handle resize-handle-e" 
+                             @mousedown.stop="startResize($event, slot, 'e')"
+                             @touchstart.stop="startResize($event, slot, 'e')"></div>
+                        <div class="resize-handle resize-handle-s" 
+                             @mousedown.stop="startResize($event, slot, 's')"
+                             @touchstart.stop="startResize($event, slot, 's')"></div>
+                        <div class="resize-handle resize-handle-se" 
+                             @mousedown.stop="startResize($event, slot, 'se')"
+                             @touchstart.stop="startResize($event, slot, 'se')"></div>
+                        <div class="resize-handle resize-handle-w" 
+                             @mousedown.stop="startResize($event, slot, 'w')"
+                             @touchstart.stop="startResize($event, slot, 'w')"></div>
+                        <div class="resize-handle resize-handle-n" 
+                             @mousedown.stop="startResize($event, slot, 'n')"
+                             @touchstart.stop="startResize($event, slot, 'n')"></div>
+                        <div class="resize-handle resize-handle-nw" 
+                             @mousedown.stop="startResize($event, slot, 'nw')"
+                             @touchstart.stop="startResize($event, slot, 'nw')"></div>
+                        <div class="resize-handle resize-handle-ne" 
+                             @mousedown.stop="startResize($event, slot, 'ne')"
+                             @touchstart.stop="startResize($event, slot, 'ne')"></div>
+                        <div class="resize-handle resize-handle-sw" 
+                             @mousedown.stop="startResize($event, slot, 'sw')"
+                             @touchstart.stop="startResize($event, slot, 'sw')"></div>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- Export Panel -->
+        <div class="export-panel">
+            <div class="export-header">
+                <h3><i class="fas fa-code"></i> Generated Code</h3>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <div class="export-tabs">
+                        <button class="export-tab" :class="{ 'active': exportTab === 'blade' }" @click="exportTab = 'blade'">Blade</button>
+                        <button class="export-tab" :class="{ 'active': exportTab === 'html' }" @click="exportTab = 'html'">HTML</button>
+                        <button class="export-tab" :class="{ 'active': exportTab === 'json' }" @click="exportTab = 'json'">JSON</button>
+                    </div>
+                    <button class="copy-btn" :class="{ 'copied': copied }" @click="copyToClipboard()">
+                        <i :class="copied ? 'fas fa-check' : 'fas fa-copy'"></i>
+                        <span x-text="copied ? 'Copied!' : 'Copy'"></span>
+                    </button>
+                </div>
+            </div>
+            <div class="export-content">
+                <pre x-html="getExportCode()"></pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function layoutBuilder() {
+            return {
+                // Configuration
+                cols: 12,
+                rowHeight: 80,
+                gap: 8,
+                containerPadding: 16,
+
+                // State
+                items: [
+                    { id: 1, name: 'Header', slotName: 'header', type: 'header', x: 0, y: 0, w: 12, h: 1, minW: 1, minH: 1 },
+                    { id: 2, name: 'Sidebar', slotName: 'sidebar', type: 'sidebar', x: 0, y: 1, w: 3, h: 4, minW: 1, minH: 1 },
+                    { id: 3, name: 'Content', slotName: 'content', type: 'content', x: 3, y: 1, w: 9, h: 4, minW: 1, minH: 1 },
+                    { id: 4, name: 'Footer', slotName: 'footer', type: 'footer', x: 0, y: 5, w: 12, h: 1, minW: 1, minH: 1 },
+                ],
+                nextId: 5,
+                selectedSlot: null,
+                exportTab: 'blade',
+                copied: false,
+                
+                dragging: null,
+                resizing: null,
+                originalLayout: null,
+                
+                placeholder: {
+                    visible: false,
+                    x: 0,
+                    y: 0,
+                    w: 0,
+                    h: 0
+                },
+
+                // Slot icons
+                getSlotIcon(type) {
+                    const icons = {
+                        header: 'heading',
+                        sidebar: 'columns',
+                        content: 'file-alt',
+                        footer: 'shoe-prints',
+                        widget: 'puzzle-piece',
+                        nav: 'bars'
+                    };
+                    return icons[type] || 'square';
+                },
+
+                // Selection
+                selectSlot(id) {
+                    this.selectedSlot = id;
+                },
+
+                deselectSlot(event) {
+                    if (event.target.classList.contains('grid-container') || 
+                        event.target.classList.contains('grid-background') ||
+                        event.target.classList.contains('grid-column-guide')) {
+                        this.selectedSlot = null;
+                    }
+                },
+
+                getSelectedSlot() {
+                    return this.items.find(s => s.id === this.selectedSlot);
+                },
+
+                updateSlot() {
+                    // Trigger reactivity
+                    this.items = [...this.items];
+                },
+
+                constrainAndUpdate() {
+                    const slot = this.getSelectedSlot();
+                    if (slot) {
+                        if (slot.x + slot.w > this.cols) {
+                            slot.w = this.cols - slot.x;
+                        }
+                        this.resolveCollisions(slot);
+                        this.compactLayout();
+                    }
+                },
+
+                // Get container dimensions
+                getContainerWidth() {
+                    if (this.$refs.gridContainer) {
+                        return this.$refs.gridContainer.offsetWidth - (this.containerPadding * 2);
+                    }
+                    return 1000;
+                },
+
+                getColWidth() {
+                    return (this.getContainerWidth() - (this.gap * (this.cols - 1))) / this.cols;
+                },
+
+                getContainerHeight() {
+                    let maxBottom = 0;
+                    this.items.forEach(item => {
+                        const bottom = (item.y + item.h) * (this.rowHeight + this.gap) + this.containerPadding * 2;
+                        if (bottom > maxBottom) maxBottom = bottom;
+                    });
+                    return Math.max(400, maxBottom + 20);
+                },
+
+                // Convert grid units to pixels
+                gridToPixel(gridUnits, isWidth = true) {
+                    const colWidth = this.getColWidth();
+                    if (isWidth) {
+                        return gridUnits * colWidth + (gridUnits - 1) * this.gap;
+                    }
+                    return gridUnits * this.rowHeight + (gridUnits - 1) * this.gap;
+                },
+
+                // Get item style
+                getItemStyle(item) {
+                    const colWidth = this.getColWidth();
+                    const x = item.x * (colWidth + this.gap) + this.containerPadding;
+                    const y = item.y * (this.rowHeight + this.gap) + this.containerPadding;
+                    const w = this.gridToPixel(item.w, true);
+                    const h = this.gridToPixel(item.h, false);
+
+                    return {
+                        left: x + 'px',
+                        top: y + 'px',
+                        width: w + 'px',
+                        height: h + 'px'
+                    };
+                },
+
+                // Get event coordinates
+                getEventCoords(event) {
+                    if (event.touches && event.touches.length > 0) {
+                        return { x: event.touches[0].clientX, y: event.touches[0].clientY };
+                    }
+                    return { x: event.clientX, y: event.clientY };
+                },
+
+                // Start dragging
+                startDrag(event, item) {
+                    event.preventDefault();
+                    const coords = this.getEventCoords(event);
+                    const rect = this.$refs.gridContainer.getBoundingClientRect();
+                    
+                    // Store the original layout state for all items
+                    this.originalLayout = this.items.map(i => ({
+                        id: i.id,
+                        x: i.x,
+                        y: i.y,
+                        w: i.w,
+                        h: i.h
+                    }));
+                    
+                    this.dragging = {
+                        id: item.id,
+                        startX: coords.x,
+                        startY: coords.y,
+                        startGridX: item.x,
+                        startGridY: item.y,
+                        offsetX: coords.x - rect.left - (item.x * (this.getColWidth() + this.gap) + this.containerPadding),
+                        offsetY: coords.y - rect.top - (item.y * (this.rowHeight + this.gap) + this.containerPadding)
+                    };
+
+                    this.selectedSlot = item.id;
+                    this.showPlaceholder(item);
+                },
+
+                // Start resizing
+                startResize(event, item, direction) {
+                    event.preventDefault();
+                    const coords = this.getEventCoords(event);
+                    
+                    this.resizing = {
+                        id: item.id,
+                        direction: direction,
+                        startX: coords.x,
+                        startY: coords.y,
+                        startW: item.w,
+                        startH: item.h,
+                        startGridX: item.x,
+                        startGridY: item.y
+                    };
+
+                    this.selectedSlot = item.id;
+                    this.showPlaceholder(item);
+                },
+
+                // Show placeholder
+                showPlaceholder(item) {
+                    const colWidth = this.getColWidth();
+                    this.placeholder = {
+                        visible: true,
+                        x: item.x * (colWidth + this.gap) + this.containerPadding,
+                        y: item.y * (this.rowHeight + this.gap) + this.containerPadding,
+                        w: this.gridToPixel(item.w, true),
+                        h: this.gridToPixel(item.h, false)
+                    };
+                },
+
+                // Handle mouse/touch move
+                onMouseMove(event) {
+                    if (this.dragging) {
+                        this.handleDrag(event);
+                    } else if (this.resizing) {
+                        this.handleResize(event);
+                    }
+                },
+
+                onTouchMove(event) {
+                    this.onMouseMove(event);
+                },
+
+                // Handle dragging
+                handleDrag(event) {
+                    const coords = this.getEventCoords(event);
+                    const rect = this.$refs.gridContainer.getBoundingClientRect();
+                    const item = this.items.find(i => i.id === this.dragging.id);
+                    if (!item) return;
+
+                    const colWidth = this.getColWidth();
+                    const cellWidth = colWidth + this.gap;
+                    const cellHeight = this.rowHeight + this.gap;
+                    
+                    const newPixelX = coords.x - rect.left - this.dragging.offsetX;
+                    const newPixelY = coords.y - rect.top - this.dragging.offsetY;
+                    
+                    let newX = Math.round(newPixelX / cellWidth);
+                    let newY = Math.round(newPixelY / cellHeight);
+
+                    newX = Math.max(0, Math.min(newX, this.cols - item.w));
+                    newY = Math.max(0, newY);
+
+                    // Update dragged item position
+                    item.x = newX;
+                    item.y = newY;
+
+                    // Update placeholder
+                    this.placeholder.x = newX * cellWidth + this.containerPadding;
+                    this.placeholder.y = newY * cellHeight + this.containerPadding;
+
+                    // Rearrange other items based on new position
+                    this.rearrangeItems(item);
+                },
+                
+                // Rearrange items smoothly when dragging
+                rearrangeItems(movingItem) {
+                    if (!this.originalLayout) return;
+                    
+                    const movingOriginal = this.originalLayout.find(o => o.id === movingItem.id);
+                    if (!movingOriginal) return;
+                    
+                    // Reset all other items to their original positions first
+                    this.items.forEach(item => {
+                        if (item.id !== movingItem.id) {
+                            const original = this.originalLayout.find(o => o.id === item.id);
+                            if (original) {
+                                item.x = original.x;
+                                item.y = original.y;
+                            }
+                        }
+                    });
+                    
+                    // Now shift items that would collide with the moving item
+                    const sortedItems = [...this.items]
+                        .filter(i => i.id !== movingItem.id)
+                        .sort((a, b) => {
+                            if (a.y !== b.y) return a.y - b.y;
+                            return a.x - b.x;
+                        });
+                    
+                    // Calculate vertical shift needed
+                    const movingDown = movingItem.y > movingOriginal.y;
+                    const movingUp = movingItem.y < movingOriginal.y;
+                    
+                    for (const item of sortedItems) {
+                        if (this.itemsCollide(movingItem, item)) {
+                            if (movingDown) {
+                                // Moving down: shift colliding item up to original position of moving item
+                                item.y = movingOriginal.y;
+                            } else if (movingUp) {
+                                // Moving up: shift colliding item down
+                                item.y = movingItem.y + movingItem.h;
+                            } else {
+                                // Horizontal movement: shift down
+                                item.y = movingItem.y + movingItem.h;
+                            }
+                        }
+                    }
+                    
+                    // Resolve any cascading collisions (but not involving the moving item)
+                    let hasCollision = true;
+                    let iterations = 0;
+                    
+                    while (hasCollision && iterations < 50) {
+                        hasCollision = false;
+                        iterations++;
+                        
+                        for (let i = 0; i < sortedItems.length; i++) {
+                            for (let j = i + 1; j < sortedItems.length; j++) {
+                                if (this.itemsCollide(sortedItems[i], sortedItems[j])) {
+                                    sortedItems[j].y = sortedItems[i].y + sortedItems[i].h;
+                                    hasCollision = true;
+                                }
+                            }
+                        }
+                    }
+                },
+
+                // Handle resizing
+                handleResize(event) {
+                    const coords = this.getEventCoords(event);
+                    const item = this.items.find(i => i.id === this.resizing.id);
+                    if (!item) return;
+
+                    const colWidth = this.getColWidth();
+                    const cellWidth = colWidth + this.gap;
+                    const cellHeight = this.rowHeight + this.gap;
+                    
+                    const deltaX = coords.x - this.resizing.startX;
+                    const deltaY = coords.y - this.resizing.startY;
+                    const dir = this.resizing.direction;
+
+                    let newW = this.resizing.startW;
+                    let newH = this.resizing.startH;
+                    let newX = this.resizing.startGridX;
+                    let newY = this.resizing.startGridY;
+
+                    const minW = item.minW || 1;
+                    const minH = item.minH || 1;
+
+                    // East (right edge) - increase/decrease width
+                    if (dir.includes('e')) {
+                        const gridDeltaX = Math.round(deltaX / cellWidth);
+                        newW = this.resizing.startW + gridDeltaX;
+                        newW = Math.max(minW, newW);
+                        newW = Math.min(newW, this.cols - newX); // Don't exceed right boundary
+                    }
+                    
+                    // West (left edge) - move x and adjust width
+                    if (dir.includes('w')) {
+                        const gridDeltaX = Math.round(deltaX / cellWidth);
+                        const potentialNewX = this.resizing.startGridX + gridDeltaX;
+                        const potentialNewW = this.resizing.startW - gridDeltaX;
+                        
+                        // Only apply if it doesn't violate constraints
+                        if (potentialNewX >= 0 && potentialNewW >= minW) {
+                            newX = potentialNewX;
+                            newW = potentialNewW;
+                        } else if (potentialNewX < 0) {
+                            // Hit left edge
+                            newX = 0;
+                            newW = this.resizing.startGridX + this.resizing.startW;
+                        } else if (potentialNewW < minW) {
+                            // Hit minimum width
+                            newW = minW;
+                            newX = this.resizing.startGridX + this.resizing.startW - minW;
+                        }
+                    }
+                    
+                    // South (bottom edge) - increase/decrease height
+                    if (dir.includes('s')) {
+                        const gridDeltaY = Math.round(deltaY / cellHeight);
+                        newH = this.resizing.startH + gridDeltaY;
+                        newH = Math.max(minH, newH);
+                    }
+                    
+                    // North (top edge) - move y and adjust height
+                    if (dir.includes('n')) {
+                        const gridDeltaY = Math.round(deltaY / cellHeight);
+                        const potentialNewY = this.resizing.startGridY + gridDeltaY;
+                        const potentialNewH = this.resizing.startH - gridDeltaY;
+                        
+                        // Only apply if it doesn't violate constraints
+                        if (potentialNewY >= 0 && potentialNewH >= minH) {
+                            newY = potentialNewY;
+                            newH = potentialNewH;
+                        } else if (potentialNewY < 0) {
+                            // Hit top edge
+                            newY = 0;
+                            newH = this.resizing.startGridY + this.resizing.startH;
+                        } else if (potentialNewH < minH) {
+                            // Hit minimum height
+                            newH = minH;
+                            newY = this.resizing.startGridY + this.resizing.startH - minH;
+                        }
+                    }
+
+                    // Apply final constraints
+                    newX = Math.max(0, newX);
+                    newY = Math.max(0, newY);
+                    newW = Math.max(minW, Math.min(newW, this.cols - newX));
+                    newH = Math.max(minH, newH);
+
+                    // Update item
+                    item.x = newX;
+                    item.y = newY;
+                    item.w = newW;
+                    item.h = newH;
+
+                    // Update placeholder
+                    this.placeholder.x = newX * cellWidth + this.containerPadding;
+                    this.placeholder.y = newY * cellHeight + this.containerPadding;
+                    this.placeholder.w = this.gridToPixel(newW, true);
+                    this.placeholder.h = this.gridToPixel(newH, false);
+
+                    // Handle collisions
+                    this.resolveCollisions(item);
+                },
+
+                // Resolve collisions (used for resizing)
+                resolveCollisions(movingItem) {
+                    const otherItems = this.items
+                        .filter(item => item.id !== movingItem.id)
+                        .sort((a, b) => a.y - b.y);
+                    
+                    // Push colliding items down
+                    for (const item of otherItems) {
+                        if (this.itemsCollide(movingItem, item)) {
+                            item.y = movingItem.y + movingItem.h;
+                        }
+                    }
+                    
+                    // Resolve cascading collisions
+                    let hasCollision = true;
+                    let iterations = 0;
+                    
+                    while (hasCollision && iterations < 50) {
+                        hasCollision = false;
+                        iterations++;
+                        
+                        for (let i = 0; i < otherItems.length; i++) {
+                            for (let j = i + 1; j < otherItems.length; j++) {
+                                if (this.itemsCollide(otherItems[i], otherItems[j])) {
+                                    otherItems[j].y = otherItems[i].y + otherItems[i].h;
+                                    hasCollision = true;
+                                }
+                            }
+                        }
+                    }
+                },
+
+                // Check collision
+                itemsCollide(a, b) {
+                    return !(
+                        a.x + a.w <= b.x ||
+                        a.x >= b.x + b.w ||
+                        a.y + a.h <= b.y ||
+                        a.y >= b.y + b.h
+                    );
+                },
+
+                // Handle mouse/touch up
+                onMouseUp(event) {
+                    this.endInteraction();
+                },
+
+                onTouchEnd(event) {
+                    this.endInteraction();
+                },
+
+                endInteraction() {
+                    this.dragging = null;
+                    this.resizing = null;
+                    this.originalLayout = null;
+                    this.placeholder.visible = false;
+                    this.compactLayout();
+                },
+
+                // Compact layout
+                compactLayout() {
+                    const sorted = [...this.items].sort((a, b) => {
+                        if (a.y !== b.y) return a.y - b.y;
+                        return a.x - b.x;
+                    });
+
+                    sorted.forEach(item => {
+                        let targetY = 0;
+                        
+                        while (targetY < item.y) {
+                            const testItem = { ...item, y: targetY };
+                            
+                            const hasCollision = this.items.some(other => {
+                                if (other.id === item.id) return false;
+                                return this.itemsCollide(testItem, other);
+                            });
+
+                            if (!hasCollision) {
+                                item.y = targetY;
+                                break;
+                            }
+                            targetY++;
+                        }
+                    });
+                    
+                    this.resolveAllCollisions();
+                },
+                
+                resolveAllCollisions() {
+                    const sorted = [...this.items].sort((a, b) => {
+                        if (a.y !== b.y) return a.y - b.y;
+                        return a.x - b.x;
+                    });
+                    
+                    for (let i = 0; i < sorted.length; i++) {
+                        for (let j = i + 1; j < sorted.length; j++) {
+                            if (this.itemsCollide(sorted[i], sorted[j])) {
+                                sorted[j].y = sorted[i].y + sorted[i].h;
+                            }
+                        }
+                    }
+                },
+
+                // Add new slot
+                addSlot() {
+                    let maxY = 0;
+                    this.items.forEach(item => {
+                        const bottom = item.y + item.h;
+                        if (bottom > maxY) maxY = bottom;
+                    });
+
+                    const newSlot = {
+                        id: this.nextId++,
+                        name: 'Widget',
+                        slotName: 'widget_' + this.nextId,
+                        type: 'widget',
+                        x: 0,
+                        y: maxY,
+                        w: 4,
+                        h: 2,
+                        minW: 1,
+                        minH: 1
+                    };
+
+                    this.items.push(newSlot);
+                    this.selectedSlot = newSlot.id;
+                    this.compactLayout();
+                },
+
+                // Remove slot
+                removeSlot(id) {
+                    this.items = this.items.filter(item => item.id !== id);
+                    this.selectedSlot = null;
+                    this.compactLayout();
+                },
+
+                // Reset layout
+                resetLayout() {
+                    this.items = [
+                        { id: 1, name: 'Header', slotName: 'header', type: 'header', x: 0, y: 0, w: 12, h: 1, minW: 1, minH: 1 },
+                        { id: 2, name: 'Sidebar', slotName: 'sidebar', type: 'sidebar', x: 0, y: 1, w: 3, h: 4, minW: 1, minH: 1 },
+                        { id: 3, name: 'Content', slotName: 'content', type: 'content', x: 3, y: 1, w: 9, h: 4, minW: 1, minH: 1 },
+                        { id: 4, name: 'Footer', slotName: 'footer', type: 'footer', x: 0, y: 5, w: 12, h: 1, minW: 1, minH: 1 },
+                    ];
+                    this.nextId = 5;
+                    this.selectedSlot = null;
+                },
+
+                // Export code generation
+                getExportCode() {
+                    if (this.exportTab === 'json') {
+                        return this.escapeHtml(JSON.stringify(this.items.map(i => ({
+                            name: i.name,
+                            slot: i.slotName,
+                            type: i.type,
+                            x: i.x,
+                            y: i.y,
+                            w: i.w,
+                            h: i.h
+                        })), null, 2));
+                    }
+                    
+                    if (this.exportTab === 'blade') {
+                        return this.generateBladeCode();
+                    }
+                    
+                    return this.generateHtmlCode();
+                },
+
+                generateBladeCode() {
+                    const sorted = [...this.items].sort((a, b) => {
+                        if (a.y !== b.y) return a.y - b.y;
+                        return a.x - b.x;
+                    });
+
+                    let code = `<span class="code-comment">&lt;!-- resources/views/layouts/app.blade.php --&gt;</span>\n`;
+                    code += `<span class="code-tag">&lt;div</span> <span class="code-attr">class</span>=<span class="code-string">"grid grid-cols-12 gap-2"</span><span class="code-tag">&gt;</span>\n`;
+                    
+                    sorted.forEach(slot => {
+                        const colSpan = `col-span-${slot.w}`;
+                        const colStart = slot.x > 0 ? ` col-start-${slot.x + 1}` : '';
+                        
+                        code += `\n    <span class="code-comment">&lt;!-- ${slot.name} Slot --&gt;</span>\n`;
+                        code += `    <span class="code-tag">&lt;div</span> <span class="code-attr">class</span>=<span class="code-string">"${colSpan}${colStart}"</span><span class="code-tag">&gt;</span>\n`;
+                        code += `        <span class="code-keyword">{{ $${slot.slotName} }}</span>\n`;
+                        code += `    <span class="code-tag">&lt;/div&gt;</span>\n`;
+                    });
+                    
+                    code += `\n<span class="code-tag">&lt;/div&gt;</span>`;
+                    
+                    return code;
+                },
+
+                generateHtmlCode() {
+                    const sorted = [...this.items].sort((a, b) => {
+                        if (a.y !== b.y) return a.y - b.y;
+                        return a.x - b.x;
+                    });
+
+                    let code = `<span class="code-comment">&lt;!-- TailwindCSS Grid Layout --&gt;</span>\n`;
+                    code += `<span class="code-tag">&lt;div</span> <span class="code-attr">class</span>=<span class="code-string">"grid grid-cols-12 gap-2 min-h-screen"</span><span class="code-tag">&gt;</span>\n`;
+                    
+                    sorted.forEach(slot => {
+                        const colSpan = `col-span-${slot.w}`;
+                        const colStart = slot.x > 0 ? ` col-start-${slot.x + 1}` : '';
+                        
+                        code += `\n    <span class="code-comment">&lt;!-- ${slot.name} --&gt;</span>\n`;
+                        code += `    <span class="code-tag">&lt;${slot.type === 'header' ? 'header' : slot.type === 'footer' ? 'footer' : slot.type === 'sidebar' ? 'aside' : slot.type === 'nav' ? 'nav' : 'section'}</span> <span class="code-attr">class</span>=<span class="code-string">"${colSpan}${colStart}"</span><span class="code-tag">&gt;</span>\n`;
+                        code += `        <span class="code-comment">&lt;!-- ${slot.name} content --&gt;</span>\n`;
+                        code += `    <span class="code-tag">&lt;/${slot.type === 'header' ? 'header' : slot.type === 'footer' ? 'footer' : slot.type === 'sidebar' ? 'aside' : slot.type === 'nav' ? 'nav' : 'section'}&gt;</span>\n`;
+                    });
+                    
+                    code += `\n<span class="code-tag">&lt;/div&gt;</span>`;
+                    
+                    return code;
+                },
+
+                escapeHtml(text) {
+                    return text
+                        .replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;')
+                        .replace(/"/g, '&quot;');
+                },
+
+                // Copy to clipboard
+                async copyToClipboard() {
+                    let code = '';
+                    
+                    if (this.exportTab === 'json') {
+                        code = JSON.stringify(this.items.map(i => ({
+                            name: i.name,
+                            slot: i.slotName,
+                            type: i.type,
+                            x: i.x,
+                            y: i.y,
+                            w: i.w,
+                            h: i.h
+                        })), null, 2);
+                    } else if (this.exportTab === 'blade') {
+                        code = this.generateBladeCodePlain();
+                    } else {
+                        code = this.generateHtmlCodePlain();
+                    }
+                    
+                    try {
+                        await navigator.clipboard.writeText(code);
+                        this.copied = true;
+                        setTimeout(() => this.copied = false, 2000);
+                    } catch (err) {
+                        console.error('Failed to copy:', err);
+                    }
+                },
+
+                generateBladeCodePlain() {
+                    const sorted = [...this.items].sort((a, b) => {
+                        if (a.y !== b.y) return a.y - b.y;
+                        return a.x - b.x;
+                    });
+
+                    let code = `<!-- resources/views/layouts/app.blade.php -->\n`;
+                    code += `<div class="grid grid-cols-12 gap-2">\n`;
+                    
+                    sorted.forEach(slot => {
+                        const colSpan = `col-span-${slot.w}`;
+                        const colStart = slot.x > 0 ? ` col-start-${slot.x + 1}` : '';
+                        
+                        code += `\n    <!-- ${slot.name} Slot -->\n`;
+                        code += `    <div class="${colSpan}${colStart}">\n`;
+                        code += `        {{ $${slot.slotName} }}\n`;
+                        code += `    </div>\n`;
+                    });
+                    
+                    code += `\n</div>`;
+                    
+                    return code;
+                },
+
+                generateHtmlCodePlain() {
+                    const sorted = [...this.items].sort((a, b) => {
+                        if (a.y !== b.y) return a.y - b.y;
+                        return a.x - b.x;
+                    });
+
+                    let code = `<!-- TailwindCSS Grid Layout -->\n`;
+                    code += `<div class="grid grid-cols-12 gap-2 min-h-screen">\n`;
+                    
+                    sorted.forEach(slot => {
+                        const colSpan = `col-span-${slot.w}`;
+                        const colStart = slot.x > 0 ? ` col-start-${slot.x + 1}` : '';
+                        const tag = slot.type === 'header' ? 'header' : slot.type === 'footer' ? 'footer' : slot.type === 'sidebar' ? 'aside' : slot.type === 'nav' ? 'nav' : 'section';
+                        
+                        code += `\n    <!-- ${slot.name} -->\n`;
+                        code += `    <${tag} class="${colSpan}${colStart}">\n`;
+                        code += `        <!-- ${slot.name} content -->\n`;
+                        code += `    </${tag}>\n`;
+                    });
+                    
+                    code += `\n</div>`;
+                    
+                    return code;
+                }
+            };
+        }
+    </script>
+</body>
+</html>
